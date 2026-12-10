@@ -41,8 +41,13 @@ const BUILT_IN_DEFAULTS = {
       // 0.10, so a single error tripped the 0.05 yellow. 20 makes it meaningful.
       recentCallWindow: 20,
       activeToolYellow: 30,
-      toolErrorRateYellow: 0.05,
-      toolErrorRateRed: 0.10,
+      // Precision-first bands from settings.json (0.1.8 retune): 3-4 errors in
+      // 20 (0.15-0.20) are yellow, 5+ (>0.20) red. Keep this in step with
+      // settings.json — this fallback is used when the plugin settings file is
+      // missing or corrupt, and the old 0.05/0.10 bands painted 3 errors red.
+      minErrorsToFire: 3,
+      toolErrorRateYellow: 0.10,
+      toolErrorRateRed: 0.20,
     },
     goalDrift: {
       enabled: true,
