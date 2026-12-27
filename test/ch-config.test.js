@@ -67,9 +67,23 @@ test('contradiction on byok sets judge=byok', () => {
   assert.equal(readCfg().detectors.contradiction.judge, 'byok');
 });
 
-test('contradiction on with a bogus backend prints usage', () => {
+test('contradiction on with a bogus backend prints usage and leaves the detector disabled', () => {
+  run(['contradiction', 'off']);
+  const before = readCfg();
   const out = run(['contradiction', 'on', 'nonsense']);
   assert.match(out, /Usage/);
+  assert.deepEqual(readCfg(), before);
+});
+
+test('set and threshold reject non-finite numbers without overwriting the saved value', () => {
+  run(['threshold', 'confusion', 'activeToolYellow', '8']);
+  for (const args of [
+    ['threshold', 'confusion', 'activeToolYellow', '1e999'],
+    ['set', 'detectors.confusion.activeToolYellow', '-Infinity'],
+  ]) {
+    assert.match(run(args), /finite number/i);
+    assert.equal(readCfg().detectors.confusion.activeToolYellow, 8);
+  }
 });
 
 test('threshold sets a nested detector value with type coercion', () => {
