@@ -35,6 +35,10 @@ function mostRecentSessionId() {
 }
 
 function setOverride(dottedPath, value) {
+  // JSON.stringify would silently replace an overflowing number with null.
+  if (typeof value === 'number' && !Number.isFinite(value)) {
+    throw new Error('Expected a finite number for ' + dottedPath + '.');
+  }
   const cfg = uc.readUserConfig();
   uc.setDeep(cfg, dottedPath, value);
   uc.writeUserConfig(cfg);
@@ -44,14 +48,14 @@ function cmdContradiction(arg, backend, model) {
   const on = arg === 'on' || arg === 'true' || arg === 'enable';
   const off = arg === 'off' || arg === 'false' || arg === 'disable';
   if (!on && !off) return 'Usage: contradiction on|off [byok|local] [model]';
+  const b = on && backend != null ? String(backend).toLowerCase() : null;
+  if (b !== null && b !== 'local' && b !== 'byok') return 'Usage: contradiction on|off [byok|local] [model]';
   setOverride('detectors.contradiction.enabled', on);
 
   // Optional backend: `local` (OpenAI-compatible endpoint, e.g. Ollama — no key,
   // no cost) or `byok` (the user's own Claude key). An optional model name follows.
   let backendNote = '';
-  if (on && backend != null) {
-    const b = String(backend).toLowerCase();
-    if (b !== 'local' && b !== 'byok') return 'Usage: contradiction on|off [byok|local] [model]';
+  if (b !== null) {
     setOverride('detectors.contradiction.judge', b);
     if (model != null && String(model).trim()) setOverride('detectors.contradiction.model', String(model));
     backendNote = b === 'local'
